@@ -119,7 +119,6 @@
   const buildTree = (tokens) => {
     const roots = [];
     const stack = [];
-    const explicitFolders = new Set();
 
     for (const token of tokens) {
       let level = token.level;
@@ -129,10 +128,11 @@
       while (stack.length > level) {
         stack.pop();
       }
-      if (token.explicitFolder) {
-        explicitFolders.add(token.name);
-      }
-      const node = { name: token.name, type: "file", children: [] };
+      const node = {
+        name: token.name,
+        explicitFolder: token.explicitFolder,
+        children: [],
+      };
       if (stack.length === 0) {
         roots.push(node);
       } else {
@@ -143,12 +143,12 @@
 
     const finalize = (node) => {
       const children = node.children.map(finalize);
-      if (children.length > 0 || explicitFolders.has(node.name)) {
-        return { ...node, type: "folder", children };
+      if (children.length > 0 || node.explicitFolder) {
+        return { name: node.name, type: "folder", children };
       }
       const hasDot = node.name.includes(".");
       return {
-        ...node,
+        name: node.name,
         type: hasDot || isAllCaps(node.name) ? "file" : "folder",
         children,
       };
