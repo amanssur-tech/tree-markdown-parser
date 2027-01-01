@@ -72,6 +72,7 @@
     "check": "pnpm lint && pnpm typecheck",
     "prettier": "prettier --write .",
     "contents": "local/project_contents.sh",
+    "smoke": "node tooling/release-smoke.mjs",
     "prepare": "pnpm build && chmod +x dist/cli/preprocess.js"
   },
   "dependencies": {
