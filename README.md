@@ -1,5 +1,7 @@
 # tree-markdown-parser
 
+[![npm version](https://img.shields.io/npm/v/tree-markdown-parser)](https://www.npmjs.com/package/tree-markdown-parser)
+
 Render ASCII directory trees correctly and consistently across previews and exports.
 
 tree-markdown-parser parses fenced `tree` blocks into a structured AST and renders them as collapsible HTML (no JavaScript required). It solves two core problems:

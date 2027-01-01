@@ -1,6 +1,6 @@
 {
   "name": "tree-markdown-parser",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Parse fenced tree blocks into an AST and render rich HTML or other outputs.",
   "keywords": [
     "markdown",
@@ -75,14 +75,13 @@
     "smoke": "node tooling/release-smoke.mjs",
     "prepare": "pnpm build && chmod +x dist/cli/preprocess.js"
   },
-  "dependencies": {
-    "eslint-plugin-unused-imports": "^4.3.0"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@eslint/js": "^9.39.2",
     "@types/node": "^24.10.4",
     "eslint": "^9.39.2",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-unused-imports": "^4.3.0",
     "prettier": "^3.7.4",
     "rehype-raw": "^7.0.0",
     "rehype-stringify": "^10.0.1",

@@ -24,7 +24,6 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 *.log
-live.diff
 
 # OS files
 .DS_Store

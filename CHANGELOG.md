@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+### Fixed
+
+- Move `eslint-plugin-unused-imports` from `dependencies` to `devDependencies`. Clean installs of `tree-markdown-parser` no longer pull the ESLint plugin tree (79 packages down to 1); the CLI, core API, remark and markdown-it entry points are unchanged.
+
 ## 0.1.1
 
 ### Fixed

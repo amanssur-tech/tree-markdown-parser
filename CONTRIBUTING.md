@@ -14,6 +14,8 @@ If you find a bug, please open an issue on GitHub with the following information
 - Actual behavior.
 - Any relevant screenshots or logs.
 
+Security problems can be reported in the GitHub issue tracker or privately; see [SECURITY.md](./SECURITY.md) for the reporting options.
+
 ### Suggesting Enhancements
 
 If you have an idea for an enhancement, please open an issue with:
@@ -139,6 +141,8 @@ Be respectful, constructive, and professional in all interactions.
 Disagreements are expected, but personal attacks, harassment, or dismissive behavior are not acceptable.
 
 The project maintainer reserves the right to moderate discussions, issues, and pull requests to maintain a productive and welcoming environment.
+
+See [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) for the full policy, including enforcement and how to report incidents.
 
 ## License
 
