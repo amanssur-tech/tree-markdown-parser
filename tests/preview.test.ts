@@ -54,3 +54,44 @@ describe("VS Code preview parity with the core renderer", () => {
     expect(renderPreview(input)).toBe(renderHTML(parseTreeBlock(input)));
   });
 });
+
+describe("VS Code preview graphical connector parity", () => {
+  const plain = "project/\n  a/\n    first.txt\n  z/\n    one.txt\n    two.txt";
+
+  it.each([
+    [
+      "standard four-column Unicode tree",
+      "project/\n├── a/\n│   └── first.txt\n└── z/\n    ├── one.txt\n    └── two.txt",
+    ],
+    [
+      "non-breaking space padding after the vertical connector",
+      "project/\n├── a/\n│\u00a0\u00a0 └── first.txt\n└── z/\n    ├── one.txt\n    └── two.txt",
+    ],
+    [
+      "compact three-column tree",
+      "project/\n├─ a/\n│  └─ first.txt\n└─ z/\n   ├─ one.txt\n   └─ two.txt",
+    ],
+    [
+      "deeper tree with mixed continuation columns",
+      "root/\n├── a/\n│   └── b/\n│       ├── one.txt\n│       └── two.txt\n└── c/\n    ├── d/\n    │   └── three.txt\n    └── four.txt",
+    ],
+    [
+      "ASCII tree command output",
+      "project/\n|-- a/\n|   `-- first.txt\n`-- z/\n    |-- one.txt\n    `-- two.txt",
+    ],
+    [
+      "ASCII tree command output with CRLF line endings",
+      "project/\r\n|-- a/\r\n|   `-- first.txt\r\n`-- z/\r\n    |-- one.txt\r\n    `-- two.txt",
+    ],
+  ])("matches the core renderer for a %s", (_name, input) => {
+    expect(renderPreview(input)).toBe(renderHTML(parseTreeBlock(input)));
+  });
+
+  it("renders siblings for a standard Unicode tree, not nested folders", () => {
+    expect(
+      renderPreview(
+        "project/\n├── a/\n│   └── first.txt\n└── z/\n    ├── one.txt\n    └── two.txt",
+      ),
+    ).toBe(renderHTML(parseTreeBlock(plain)));
+  });
+});

@@ -2,7 +2,7 @@
   "name": "vscode-tree-markdown",
   "displayName": "Tree Markdown Preview",
   "description": "Render fenced tree blocks in VS Code Markdown preview.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "amanssur",
   "author": "Amanullah Manssur",
   "icon": "icon.png",

@@ -27,6 +27,16 @@ export function parseIndentation(
   lineNumber: number,
 ): IndentParseResult {
   const line = normalizeIndentation(rawLine, options, lineNumber);
+  const graphical = readGraphicalPrefix(line);
+  if (graphical) {
+    if (!graphical.content) {
+      throwIfStrict(
+        options.mode,
+        new TreeParseError("Empty tree line", lineNumber),
+      );
+    }
+    return graphical;
+  }
   const indent = readIndentUnits(line, options, lineNumber);
   const branch = readBranchPrefix(line, indent.cursor);
   const level = indent.level + branch.levelBoost;
@@ -41,6 +51,42 @@ export function parseIndentation(
   }
 
   return { level, content };
+}
+
+// A graphical branch carries its own column width (for example "├── " is four
+// characters), so its padding is read as whole columns rather than ordinary
+// indentation units. The tree command pads after │ with non-breaking spaces
+// and switches to |-- / `-- branches in ASCII mode.
+function readGraphicalPrefix(line: string): IndentParseResult | undefined {
+  const match =
+    /^([│ \u00a0]*)([├└][─-]+[ \u00a0])/.exec(line) ??
+    /^([| \u00a0]*)([|`]-{2,}[ \u00a0])/.exec(line);
+  if (!match) {
+    return undefined;
+  }
+  const [, prefix, branch] = match;
+  if (prefix === undefined || branch === undefined) {
+    return undefined;
+  }
+  const width = branch.length;
+  const vertical = /^[├└]/.test(branch) ? "│" : "|";
+  if (prefix.length % width !== 0) {
+    return undefined;
+  }
+  for (let start = 0; start < prefix.length; start += width) {
+    const column = prefix.slice(start, start + width);
+    const lead = column.charAt(0);
+    if (lead !== vertical && lead !== " " && lead !== "\u00a0") {
+      return undefined;
+    }
+    if (/[^ \u00a0]/.test(column.slice(1))) {
+      return undefined;
+    }
+  }
+  return {
+    level: prefix.length / width + 1,
+    content: line.slice(match[0].length).trim(),
+  };
 }
 
 function throwIfStrict(mode: ParseMode, error: Error | string): void {

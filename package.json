@@ -1,6 +1,6 @@
 {
   "name": "tree-markdown-parser",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Parse fenced tree blocks into an AST and render rich HTML or other outputs.",
   "keywords": [
     "markdown",

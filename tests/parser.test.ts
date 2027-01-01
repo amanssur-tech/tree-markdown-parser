@@ -100,3 +100,56 @@ describe("parseTreeBlock", () => {
     expect(() => parseTreeBlock(input, { mode: "strict" })).toThrow("Line 2");
   });
 });
+
+describe("parseTreeBlock graphical connector columns", () => {
+  const plain = parseTreeBlock(
+    "project/\n  a/\n    first.txt\n  z/\n    one.txt\n    two.txt",
+    { mode: "strict" },
+  );
+
+  it.each([
+    [
+      "a standard four-column Unicode tree",
+      "project/\n├── a/\n│   └── first.txt\n└── z/\n    ├── one.txt\n    └── two.txt",
+    ],
+    [
+      "non-breaking space padding after the vertical connector",
+      "project/\n├── a/\n│\u00a0\u00a0 └── first.txt\n└── z/\n    ├── one.txt\n    └── two.txt",
+    ],
+    [
+      "a compact three-column tree",
+      "project/\n├─ a/\n│  └─ first.txt\n└─ z/\n   ├─ one.txt\n   └─ two.txt",
+    ],
+    [
+      "ASCII tree command output",
+      "project/\n|-- a/\n|   `-- first.txt\n`-- z/\n    |-- one.txt\n    `-- two.txt",
+    ],
+    [
+      "ASCII tree command output with CRLF line endings",
+      "project/\r\n|-- a/\r\n|   `-- first.txt\r\n`-- z/\r\n    |-- one.txt\r\n    `-- two.txt",
+    ],
+  ])("parses %s", (_name, input) => {
+    expect(parseTreeBlock(input)).toEqual(plain);
+    expect(parseTreeBlock(input, { mode: "strict" })).toEqual(plain);
+  });
+
+  it("parses deeper trees with mixed continuation columns", () => {
+    const input =
+      "root/\n├── a/\n│   └── b/\n│       ├── one.txt\n│       └── two.txt\n└── c/\n    ├── d/\n    │   └── three.txt\n    └── four.txt";
+    const expected = parseTreeBlock(
+      "root/\n  a/\n    b/\n      one.txt\n      two.txt\n  c/\n    d/\n      three.txt\n    four.txt",
+      { mode: "strict" },
+    );
+    expect(parseTreeBlock(input)).toEqual(expected);
+    expect(parseTreeBlock(input, { mode: "strict" })).toEqual(expected);
+  });
+
+  it("keeps configured indentation widths for plain trees", () => {
+    expect(
+      parseTreeBlock("root/\n    a/\n        one.txt\n        two.txt", {
+        indentWidth: 4,
+        mode: "strict",
+      }),
+    ).toEqual(parseTreeBlock("root/\n  a/\n    one.txt\n    two.txt"));
+  });
+});
