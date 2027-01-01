@@ -17,6 +17,8 @@ export interface MdProcessorOptions {
 // Auto-detection is intentionally avoided to prevent false positives.
 const fencePattern = /^(`{3,})\s*tree\b.*$/;
 const closingPattern = /^(`{3,})\s*$/;
+const ordinaryFencePattern = /^ {0,3}(`{3,})[^`]*$/;
+const ordinaryClosingPattern = /^ {0,3}(`{3,})\s*$/;
 
 const cssStyleTag = `<style data-tree-markdown="true">\n${defaultTreeTheme}\n</style>`;
 const cssLinkTag =
@@ -29,14 +31,26 @@ export function replaceTreeBlocks(
 ): string {
   const output: string[] = [];
   const remaining = markdown.split(/\r?\n/);
+  let ordinaryFenceLength = 0;
 
   while (remaining.length > 0) {
     const line = remaining.shift();
     if (line === undefined) {
       continue;
     }
+    // Literal code examples must not be scanned for tree blocks.
+    if (ordinaryFenceLength > 0) {
+      const closingFence = ordinaryClosingPattern.exec(line)?.[1];
+      if (closingFence && closingFence.length >= ordinaryFenceLength) {
+        ordinaryFenceLength = 0;
+      }
+      output.push(line);
+      continue;
+    }
+
     const fence = matchFence(line);
     if (!fence) {
+      ordinaryFenceLength = ordinaryFencePattern.exec(line)?.[1]?.length ?? 0;
       output.push(line);
       continue;
     }
