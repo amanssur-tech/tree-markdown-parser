@@ -26,6 +26,8 @@ brew install tmd
 
 ### Node.js (npm / pnpm / yarn)
 
+Requires Node.js 22+. Markdown preprocessing works without Pandoc. For document exports, see [Pandoc integration](#pandoc-integration) for Pandoc and WeasyPrint requirements.
+
 ```bash
 npm install -g tree-markdown-parser
 # or
@@ -68,12 +70,44 @@ See [VS Code Extension](#vs-code-extension) for details.
 
 ### Tree Rendering
 
-Format your Markdown with `tmd` to replace fenced ```tree blocks with rendered HTML:
+Create a sample Markdown file containing a fenced `tree` block (`input.md`):
+
+````markdown
+# Project
+
+```tree
+src/
+├─ index.ts
+└─ utils.ts
+```
+````
+
+Format your Markdown with `tmd` to replace fenced `tree` blocks with rendered HTML:
 
 ```bash
 tmd input.md output.md
 tmd -i input.md -o output.md
 ```
+
+Output path defaults:
+
+- **Input file only (`tmd input.md`):** writes `<name>_rendered<ext>` next to the input file (for example `input_rendered.md`).
+- **Stdin (`stdin` with no `-o`/`--output`):** writes the processed Markdown to `stdout`.
+
+To read from stdin and write to stdout, pipe the sample file through `tmd`:
+
+```bash
+# macOS / Linux (bash/zsh)
+tmd --html-only < input.md > output.md
+```
+
+```powershell
+# Windows PowerShell
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+Get-Content -Raw -Encoding utf8 input.md | tmd --html-only | Set-Content -Encoding utf8 output.md
+```
+
+Run `tmd --help` to see all flags and defaults.
 
 The preprocessor injects an inline `<style>` tag at the top of the output and adds a `<link rel="stylesheet" href="tree.css" />` as a fallback for tools that only support linked stylesheets. In order for the linked stylesheet to work, copy `tree.css` next to the input file or update the link to your preferred stylesheet's path.
 
